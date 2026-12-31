@@ -39,6 +39,7 @@ jobs:
               echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
               for f in site/*.html; do
                 n=$(basename "$f")
+                [ "$n" = "404.html" ] && continue
                 if [ "$n" = "index.html" ]; then loc="https://$DOMAIN/"; else loc="https://$DOMAIN/$n"; fi
                 echo "  <url><loc>$loc</loc><lastmod>$TODAY</lastmod></url>"
               done

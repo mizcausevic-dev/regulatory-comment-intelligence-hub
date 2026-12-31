@@ -31,7 +31,7 @@ const KG_COMPAT_CSS = `.sample-note{margin:20px 0 0;padding:10px 14px;border:1px
 
 const KG_THEME_JS = `(function(){var key='kg-theme';var saved=null;try{saved=localStorage.getItem(key)}catch(e){}var t=saved||'dark';document.documentElement.setAttribute('data-theme',t);document.addEventListener('DOMContentLoaded',function(){var btn=document.getElementById('themeBtn');if(btn){btn.addEventListener('click',function(){var cur=document.documentElement.getAttribute('data-theme');var n=cur==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem(key,n)}catch(e){}})}var m=document.getElementById('menuBtn');if(m){m.addEventListener('click',function(){var nl=document.querySelector('.nav-links');if(nl){nl.classList.toggle('open')}})}if('IntersectionObserver'in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)})}})})();`;
 
-function layout(title: string, body: string) {
+function layout(title: string, body: string, path: string | null = "") {
   return `<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
@@ -41,8 +41,8 @@ function layout(title: string, body: string) {
   <meta name="description" content="Regulatory comment intake, obligation mapping, approval posture, and evidence-packaged submission workflows. TypeScript control plane with a deterministic static demo across 5 dockets (EPA, CMS, FTC, DOT, SEC). Part of the Kinetic Gain Suite." />
   <meta name="theme-color" content="#0D0F12" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests" />
-  <link rel="canonical" href="https://dockets.kineticgain.com/" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests" />
+  ${path === null ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="https://dockets.kineticgain.com/${path}" />`}
   <link rel="icon" type="image/svg+xml" href="${KG_FAVICON_DATA_URI}" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Kinetic Gain" />
@@ -265,7 +265,8 @@ export function renderCommentLane() {
             .join("")}
         </tbody>
       </table>
-    </div>`
+    </div>`,
+    "comment-lane.html"
   );
 }
 
@@ -302,7 +303,8 @@ export function renderObligationMap() {
             .join("")}
         </div>
       </div>
-    </div>`
+    </div>`,
+    "obligation-map.html"
   );
 }
 
@@ -321,7 +323,8 @@ export function renderApprovalPosture() {
           (packet) => `<div class="card section"><div class="eyebrow">${packet.packetId}</div><h3>${packet.audience}</h3><div class="stat-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0;"><div class="stat"><label>Completeness</label><strong style="font-size: 30px;">${packet.completenessScore}%</strong><span>${packet.dueDate}</span></div><div class="stat"><label>Status</label><strong style="font-size: 30px;"><span class="tag ${readinessClass(packet.status)}">${packet.status}</span></strong><span>${packet.blocker}</span></div></div><div class="footer-note">${packet.decisionNote}</div></div>`
         )
         .join("")}
-    </div>`
+    </div>`,
+    "approval-posture.html"
   );
 }
 
@@ -335,7 +338,8 @@ export function renderVerification() {
       <div class="list">
         ${verification().map((item) => `<div class="item"><strong>${item}</strong></div>`).join("")}
       </div>
-    </div>`
+    </div>`,
+    "verification.html"
   );
 }
 
@@ -348,6 +352,19 @@ export function renderDocs() {
       <h1 style="margin: 6px 0 10px; font: 700 46px/1 Georgia, serif;">A control plane for regulated commenting, evidence ownership, and buyer-safe approval flow.</h1>
       <p>This repo models the operational layer between a public rulemaking request and a submission-ready comment packet: intake, docket triage, section-level obligation tracking, evidence packaging, reviewer routing, and final approval posture.</p>
       <div class="footer-note">Routes: <code>/</code> · <code>/comment-lane</code> · <code>/obligation-map</code> · <code>/approval-posture</code> · <code>/verification</code> · <code>/docs</code></div>
-    </div>`
+    </div>`,
+    "docs.html"
+  );
+}
+
+export function renderNotFound() {
+  return layout(
+    "Page not found | Regulatory Comment Intelligence Hub",
+    `<div class="card section">
+      <h1>Page not found</h1>
+      <p>This address is not part of the Regulatory Comment Intelligence Hub.</p>
+      <p><a href="/">Back to the overview</a></p>
+    </div>`,
+    null
   );
 }

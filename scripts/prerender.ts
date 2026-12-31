@@ -16,6 +16,7 @@ import {
   renderApprovalPosture,
   renderCommentLane,
   renderDocs,
+  renderNotFound,
   renderObligationMap,
   renderOverview,
   renderVerification
@@ -69,6 +70,17 @@ mkdirSync(join(OUT, "api", "dashboard"), { recursive: true });
 for (const [file, html] of Object.entries(pages)) {
   writeFileSync(join(OUT, file), relativize(html), "utf8");
 }
+// The static host has no extensionless routes, so list the files that exist.
+const routeText = (html: string): string =>
+  html
+    .replace(/<code>\/(comment-lane|obligation-map|approval-posture|verification|docs)<\/code>/g, "<code>/$1.html</code>");
+writeFileSync(join(OUT, "docs.html"), routeText(relativize(renderDocs())), "utf8");
+// 404 is served at any path, so its links stay root-absolute.
+writeFileSync(
+  join(OUT, "404.html"),
+  linkMap.slice(1).reduce((acc, [from, to]) => acc.split(from).join(to.replace('href="', 'href="/')), renderNotFound()),
+  "utf8"
+);
 for (const [file, data] of Object.entries(api)) {
   writeFileSync(join(OUT, file), `${JSON.stringify(data, null, 2)}\n`, "utf8");
 }
